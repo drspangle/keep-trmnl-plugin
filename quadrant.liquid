@@ -1,0 +1,22 @@
+{% assign keep_notes = notes %}
+{% if keep_notes == blank and IDX_0.notes != blank %}
+  {% assign keep_notes = IDX_0.notes %}
+{% endif %}
+
+{% assign keep_density = density | default: "dense" %}
+{% if density == blank and IDX_0.density != blank %}
+  {% assign keep_density = IDX_0.density %}
+{% endif %}
+
+{% assign keep_error = error %}
+{% if keep_error == blank and IDX_0.error != blank %}
+  {% assign keep_error = IDX_0.error %}
+{% endif %}
+
+{% assign keep_message = message %}
+{% if keep_message == blank and IDX_0.message != blank %}
+  {% assign keep_message = IDX_0.message %}
+{% endif %}
+
+{% render "keep_dashboard", view_size: "quadrant", keep_notes: keep_notes, keep_density: keep_density, keep_error: keep_error, keep_message: keep_message %}
+

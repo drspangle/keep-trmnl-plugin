@@ -1,0 +1,371 @@
+<style>
+  .keep-board {
+    --keep-ink: #111;
+    --keep-muted: #565656;
+    --keep-border: #111;
+    --keep-soft: #e9e9e9;
+    --keep-bg: #fff;
+    --keep-title-size: 26px;
+    --keep-body-size: 18px;
+    --keep-small-size: 13px;
+    --keep-gap: 14px;
+    --keep-pad: 18px;
+    color: var(--keep-ink);
+    font-family: "Inter", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    height: 100%;
+    width: 100%;
+  }
+
+  .keep-board * {
+    box-sizing: border-box;
+  }
+
+  .keep-layout {
+    height: 100%;
+    overflow: hidden;
+    padding: var(--keep-pad);
+  }
+
+  .keep-fit {
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+
+  .keep-fit__inner {
+    transform-origin: top left;
+    width: 100%;
+  }
+
+  .keep-note-grid {
+    align-items: start;
+    display: grid;
+    gap: var(--keep-gap);
+    grid-template-columns: repeat(var(--keep-cols, 2), minmax(0, 1fr));
+  }
+
+  .keep-note {
+    border: 2px solid var(--keep-border);
+    border-radius: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .keep-note__head {
+    align-items: baseline;
+    border-bottom: 2px solid var(--keep-border);
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    padding: 9px 11px 8px;
+  }
+
+  .keep-note__title {
+    font-size: var(--keep-title-size);
+    font-weight: 800;
+    line-height: 1.02;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .keep-note__meta {
+    color: var(--keep-muted);
+    flex: 0 0 auto;
+    font-size: var(--keep-small-size);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .keep-note__items {
+    list-style: none;
+    margin: 0;
+    padding: 9px 11px 10px;
+  }
+
+  .keep-item {
+    align-items: flex-start;
+    display: flex;
+    gap: 8px;
+    font-size: var(--keep-body-size);
+    font-weight: 650;
+    line-height: 1.16;
+    margin: 0 0 5px;
+    min-width: 0;
+  }
+
+  .keep-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .keep-item--level-1 {
+    margin-left: 18px;
+  }
+
+  .keep-checkbox {
+    border: 2px solid var(--keep-ink);
+    flex: 0 0 auto;
+    height: 14px;
+    margin-top: 3px;
+    position: relative;
+    width: 14px;
+  }
+
+  .keep-item--checked {
+    color: var(--keep-muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .keep-item--checked .keep-checkbox {
+    background: var(--keep-ink);
+  }
+
+  .keep-item--text .keep-checkbox {
+    border-radius: 50%;
+    height: 8px;
+    margin-left: 3px;
+    margin-right: 3px;
+    margin-top: 7px;
+    width: 8px;
+  }
+
+  .keep-item__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .keep-empty,
+  .keep-error {
+    align-items: center;
+    border: 2px solid var(--keep-border);
+    display: flex;
+    font-size: 24px;
+    font-weight: 800;
+    height: 100%;
+    justify-content: center;
+    line-height: 1.1;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .keep-title-bar {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+
+  .keep-title-bar__name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .keep-title-bar__status {
+    color: var(--keep-muted);
+    font-size: 12px;
+    font-weight: 700;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .keep-density--compact {
+    --keep-title-size: 22px;
+    --keep-body-size: 16px;
+    --keep-small-size: 12px;
+    --keep-gap: 10px;
+    --keep-pad: 14px;
+  }
+
+  .keep-density--dense {
+    --keep-title-size: 18px;
+    --keep-body-size: 13px;
+    --keep-small-size: 10px;
+    --keep-gap: 8px;
+    --keep-pad: 12px;
+  }
+
+  .keep-density--micro {
+    --keep-title-size: 15px;
+    --keep-body-size: 10px;
+    --keep-small-size: 9px;
+    --keep-gap: 6px;
+    --keep-pad: 9px;
+  }
+
+  .keep-board--full {
+    --keep-cols: 2;
+  }
+
+  .keep-board--half_horizontal {
+    --keep-title-size: 18px;
+    --keep-body-size: 13px;
+    --keep-small-size: 10px;
+    --keep-gap: 8px;
+    --keep-pad: 10px;
+    --keep-cols: 3;
+  }
+
+  .keep-board--half_vertical {
+    --keep-title-size: 18px;
+    --keep-body-size: 13px;
+    --keep-small-size: 10px;
+    --keep-gap: 8px;
+    --keep-pad: 10px;
+    --keep-cols: 1;
+  }
+
+  .keep-board--quadrant {
+    --keep-title-size: 14px;
+    --keep-body-size: 10px;
+    --keep-small-size: 8px;
+    --keep-gap: 6px;
+    --keep-pad: 7px;
+    --keep-cols: 1;
+  }
+
+  .keep-board--quadrant .keep-note__head,
+  .keep-board--quadrant .keep-note__items {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .keep-board--quadrant .keep-item {
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+
+  .keep-board--quadrant .keep-checkbox {
+    height: 10px;
+    margin-top: 1px;
+    width: 10px;
+  }
+
+  @media (min-width: 900px) and (min-height: 650px) {
+    .keep-board--full {
+      --keep-title-size: 34px;
+      --keep-body-size: 23px;
+      --keep-small-size: 15px;
+      --keep-gap: 18px;
+      --keep-pad: 24px;
+      --keep-cols: 3;
+    }
+
+    .keep-board--full.keep-density--dense {
+      --keep-title-size: 25px;
+      --keep-body-size: 17px;
+    }
+
+    .keep-board--full.keep-density--micro {
+      --keep-title-size: 20px;
+      --keep-body-size: 13px;
+    }
+
+    .keep-board--half_vertical {
+      --keep-title-size: 24px;
+      --keep-body-size: 16px;
+      --keep-pad: 14px;
+    }
+
+    .keep-board--half_horizontal {
+      --keep-title-size: 22px;
+      --keep-body-size: 15px;
+      --keep-cols: 3;
+    }
+  }
+</style>
+
+{% template keep_note %}
+  <article class="keep-note keep-note--{{ view_size }}">
+    <header class="keep-note__head">
+      <h2 class="keep-note__title">{{ note.title }}</h2>
+      <div class="keep-note__meta">
+        {% if note.kind == "list" %}
+          {{ note.counts.open }}/{{ note.counts.total }}
+        {% else %}
+          note
+        {% endif %}
+      </div>
+    </header>
+    <ul class="keep-note__items">
+      {% for item in note.items %}
+        <li class="keep-item keep-item--{{ item.kind }} keep-item--level-{{ item.level }} {% if item.checked %}keep-item--checked{% endif %}">
+          <span class="keep-checkbox"></span>
+          <span class="keep-item__text">{{ item.text }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </article>
+{% endtemplate %}
+
+{% template keep_dashboard %}
+  <div class="keep-board keep-board--{{ view_size }} keep-density--{{ keep_density }}">
+    <div class="layout keep-layout">
+      {% if keep_error != blank %}
+        <div class="keep-error">{{ keep_error }}</div>
+      {% elsif keep_notes == blank or keep_notes.size == 0 %}
+        <div class="keep-empty">{{ keep_message | default: "Select one or more Google Keep notes in plugin settings." }}</div>
+      {% else %}
+        <div class="keep-fit">
+          <div class="keep-fit__inner">
+            <div class="keep-note-grid">
+              {% for note in keep_notes %}
+                {% render "keep_note", note: note, view_size: view_size %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="title_bar keep-title-bar">
+      <div class="keep-title-bar__name">Google Keep</div>
+      <div class="keep-title-bar__status">
+        {% if keep_notes != blank and keep_notes.size > 0 %}
+          {{ keep_notes.size }} selected
+        {% else %}
+          Not configured
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endtemplate %}
+
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var roots = document.querySelectorAll(".keep-fit");
+    Array.prototype.forEach.call(roots, function (root) {
+      var inner = root.querySelector(".keep-fit__inner");
+      if (!inner) return;
+
+      function fit() {
+        inner.style.transform = "none";
+        inner.style.width = "100%";
+
+        var availableWidth = root.clientWidth;
+        var availableHeight = root.clientHeight;
+        var contentWidth = inner.scrollWidth;
+        var contentHeight = inner.scrollHeight;
+
+        if (!availableWidth || !availableHeight || !contentWidth || !contentHeight) return;
+
+        var scale = Math.min(1, availableWidth / contentWidth, availableHeight / contentHeight);
+        if (scale < 1) {
+          var appliedScale = Math.max(0.22, scale);
+          inner.style.transform = "scale(" + appliedScale.toFixed(3) + ")";
+          inner.style.width = (100 / appliedScale).toFixed(2) + "%";
+          root.classList.add("keep-fit--scaled");
+        }
+      }
+
+      fit();
+      setTimeout(fit, 40);
+    });
+  });
+</script>
+

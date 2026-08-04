@@ -1,0 +1,35 @@
+---
+name: Google Keep
+strategy: polling
+refresh_interval: 60
+polling_url: https://YOUR-ENDPOINT.example.com/trmnl/notes?selected_notes={{ selected_notes | url_encode }}&hide_checked={{ hide_checked }}&include_text_notes={{ include_text_notes }}
+polling_headers: authorization=Bearer {{ oauth_access_token }}
+polling_verb: GET
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: About Google Keep for TRMNL
+  category: productivity,personal
+  description: Show selected Google Keep notes and checklists on TRMNL. Requires Google OAuth with the readonly Keep scope and the companion endpoint from this repository.
+- keyname: selected_notes
+  field_type: xhrSelect
+  multiple: true
+  name: Keep Notes
+  description: Select the Google Keep notes or checklists to show.
+  help_text: Use Ctrl-click or Cmd-click to select more than one note.
+  endpoint: https://YOUR-ENDPOINT.example.com/trmnl/options
+  http_verb: POST
+  exclude_csrf_token: true
+- keyname: hide_checked
+  field_type: boolean
+  default: true
+  name: Hide Checked Items
+  description: Hide completed checklist items.
+- keyname: include_text_notes
+  field_type: boolean
+  default: true
+  name: Include Text Notes
+  description: Allow plain text notes as selectable and renderable items.
+
