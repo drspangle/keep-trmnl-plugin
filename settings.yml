@@ -1,24 +1,35 @@
 ---
-name: Google Keep
+name: Keep on TRMNL
 strategy: polling
 refresh_interval: 60
-polling_url: https://keep.googleapis.com/v1/notes?pageSize=100&filter=trashed%3Dfalse
-polling_headers: authorization=Bearer {{ oauth_access_token }}&accept=application/json
+polling_url: https://trmnl.com/custom_plugin_example_data.json
 polling_verb: GET
-oauth_enabled: "true"
-oauth_authorize_url: https://accounts.google.com/o/oauth2/v2/auth
-oauth_token_url: https://oauth2.googleapis.com/token
-oauth_scopes: "https://www.googleapis.com/auth/keep.readonly"
-oauth_pkce_enabled: "false"
+oauth_enabled: "false"
 serverless_language: node
 no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
 - keyname: about
   field_type: author_bio
-  name: About Google Keep for TRMNL
+  name: About Keep on TRMNL
   category: productivity,personal
-  description: Show selected Google Keep notes and checklists on TRMNL. Uses TRMNL OAuth polling and Serverless, so no companion service is required.
+  description: Private Google Keep display for personal Gmail accounts. Uses TRMNL Serverless and the unofficial Google Keep mobile API. Requires a Google Keep master token stored as a password field. Do not publish this as a Recipe or share/export an instance with credentials filled in.
+- keyname: google_email
+  field_type: string
+  name: Google Email
+  description: Google account email for the Keep account.
+  placeholder: you@gmail.com
+- keyname: android_id
+  field_type: string
+  name: Android ID
+  description: 16-character hex Android ID used when generating the Keep master token.
+  placeholder: 0123456789abcdef
+  maxlength: 16
+- keyname: keep_master_token
+  field_type: password
+  name: Keep Master Token
+  description: Paste the Google Keep master token generated locally. Treat this like an account password.
+  help_text: TRMNL Serverless receives this value during refresh. Never commit it, paste it into chat, include it in a screenshot, log custom fields, or share/export this plugin instance with the token filled in.
 - keyname: selected_notes
   field_type: multi_string
   optional: true

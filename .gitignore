@@ -4,4 +4,13 @@ dist/
 .dev.vars
 wrangler.toml
 *.log
-
+.env
+.env.*
+credentials.json
+client_secret*.json
+secrets*.json
+token*.json
+*.token
+*.secret
+keep-state*.json
+master-token*.txt

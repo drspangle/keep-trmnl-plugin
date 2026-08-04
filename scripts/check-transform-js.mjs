@@ -16,31 +16,37 @@ const run = context.module.exports.run || context.run;
 assert.equal(typeof run, "function");
 
 const result = run({
-  notes: [
+  mock_keep_changes: {
+    nodes: [
     {
-      name: "notes/groceries",
+      id: "notes-groceries",
       title: "Groceries",
-      updateTime: "2026-08-04T12:00:00Z",
-      body: {
-        list: {
-          listItems: [
-            { text: { text: "Milk" }, checked: false },
-            { text: { text: "Bread" }, checked: true }
-          ]
-        }
+      type: "LIST",
+      parentId: "root",
+      sortValue: 20,
+      timestamps: {
+        updated: "2026-08-04T12:00:00.000000Z"
       }
     },
     {
-      name: "notes/packing",
-      title: "Packing",
-      updateTime: "2026-08-03T12:00:00Z",
-      body: {
-        text: {
-          text: "Passport\nCharger"
-        }
-      }
+      id: "item-milk",
+      type: "LIST_ITEM",
+      parentId: "notes-groceries",
+      sortValue: 10,
+      text: "Milk",
+      checked: false,
+      timestamps: {}
+    },
+    {
+      id: "item-bread",
+      type: "LIST_ITEM",
+      parentId: "notes-groceries",
+      sortValue: 5,
+      text: "Bread",
+      checked: true,
+      timestamps: {}
     }
-  ],
+  ]},
   trmnl: {
     plugin_settings: {
       custom_fields_values: {
@@ -52,10 +58,11 @@ const result = run({
   }
 });
 
-assert.equal(result.notes.length, 1);
-assert.equal(result.notes[0].id, "notes/groceries");
-assert.equal(result.notes[0].items.length, 1);
-assert.equal(result.available_notes.length, 2);
+const awaited = await Promise.resolve(result);
+
+assert.equal(awaited.notes.length, 1);
+assert.equal(awaited.notes[0].id, "notes-groceries");
+assert.equal(awaited.notes[0].items.length, 1);
+assert.equal(awaited.available_notes.length, 1);
 
 console.log("transform check passed");
-

@@ -1,6 +1,8 @@
-# Google Keep for TRMNL
+# Keep on TRMNL
 
-TRMNL plugin scaffold for showing selected Google Keep notes and checklists on TRMNL OG and TRMNL X.
+TRMNL private plugin for showing selected Google Keep notes and checklists on TRMNL OG and TRMNL X.
+
+This version is for personal Gmail accounts. It uses the unofficial Google Keep mobile API through TRMNL Serverless. It does not use the official Google Keep API because personal Gmail accounts cannot authorize the official Keep scopes through normal OAuth consent.
 
 ## What is included
 
@@ -12,18 +14,19 @@ TRMNL plugin scaffold for showing selected Google Keep notes and checklists on T
   - `half_horizontal.liquid`
   - `half_vertical.liquid`
   - `quadrant.liquid`
-- Google Keep normalization and selection logic in `src/keep.js`.
+- A local helper to obtain the required Keep master token:
+  - `scripts/get-keep-master-token.py`
 - Tests for checklist flattening, checked-item hiding, note selection, and TRMNL transform formatting.
 
 ## Architecture
 
-Google Keep access requires OAuth. The plugin uses TRMNL's Polling strategy, TRMNL-managed OAuth, and the Serverless Node transform:
+The plugin stores the Google Keep master token in a TRMNL password field. On each refresh, Serverless exchanges that token for a short-lived Keep auth token and calls the private mobile Keep API.
 
 ```text
-TRMNL plugin settings
-  -> Google OAuth access token
-  -> Google Keep API
+TRMNL private plugin password field
   -> TRMNL Serverless transform.js
+  -> Google Android auth token exchange
+  -> private Google Keep mobile API
   -> compact JSON
   -> Liquid templates
   -> OG / X screen render
@@ -31,7 +34,17 @@ TRMNL plugin settings
 
 No Cloudflare Worker or companion service is required for screen rendering.
 
-## Current Selection Model
+## Security Warning
+
+The Keep master token is sensitive. Treat it like a password.
+
+This design stores the token in your TRMNL private plugin instance so TRMNL Serverless can exchange it for short-lived Keep tokens. The `password` field reduces casual UI exposure, but this is still a trust decision: do not use this plugin unless you are comfortable storing that credential in TRMNL for your own private account.
+
+Do not commit it, paste it into chat, put it in a URL/header/template, include it in screenshots, enable logs that print settings, or publish/share a plugin instance with the value filled in.
+
+Read [docs/SECURITY.md](docs/SECURITY.md) before entering the token into TRMNL.
+
+## Selection Model
 
 The plugin shows all fetched Google Keep notes by default. To pin specific notes, set `Notes to Show` to comma-separated Google Keep note IDs or exact note titles.
 
@@ -46,44 +59,58 @@ total
 updated_at
 ```
 
-TRMNL's public docs document OAuth token injection for polling headers. They do not currently document OAuth-backed headers for `xhrSelect` option endpoints, so this avoids a hosted options proxy until that behavior is confirmed.
-
 ## TRMNL Setup
 
 1. In TRMNL, create a Private Plugin using Polling.
-2. Enable OAuth Authentication and copy the TRMNL OAuth Redirect URL.
-3. In Google Cloud, enable the Google Keep API.
-4. Create an OAuth Web client using the TRMNL redirect URL.
-5. In TRMNL, configure OAuth:
+2. Do not enable TRMNL OAuth for this plugin.
+3. Set Serverless Language to Node.
+4. Set the polling URL to TRMNL's small sample JSON endpoint. Serverless does the real Keep fetch:
 
 ```text
-Authorization URL: https://accounts.google.com/o/oauth2/v2/auth
-Token URL: https://oauth2.googleapis.com/token
-OAuth Scopes: https://www.googleapis.com/auth/keep.readonly
-Token Field Name: access_token
-Expiry Field Name: expires_in
-Expiry Strategy: expireIn
-Token Auth Method: body
-Token Body Format: form
+https://trmnl.com/custom_plugin_example_data.json
 ```
 
-6. Set the polling URL to:
+5. Leave polling headers and polling body blank.
+6. Add the custom fields from `settings.yml`.
+7. Paste `transform.js` into the Serverless tab.
+8. Paste the Liquid files into their matching layout tabs.
+9. Save.
+
+## Get a Keep Master Token
+
+Generate the token locally. Do not generate it in TRMNL, GitHub, or chat.
+
+1. Make sure the Google account has 2-Step Verification enabled.
+2. Create a Google App Password for the one-time local token exchange.
+3. Install the helper dependency:
+
+```bash
+python -m pip install gkeepapi
+```
+
+4. Run:
+
+```bash
+python scripts/get-keep-master-token.py
+```
+
+5. Copy the output into the TRMNL private plugin instance fields:
 
 ```text
-https://keep.googleapis.com/v1/notes?pageSize=100&filter=trashed%3Dfalse
+Google Email
+Android ID
+Keep Master Token
 ```
 
-7. Set polling headers to:
+The helper prints the token once and does not write it to disk.
 
-```text
-authorization=Bearer {{ oauth_access_token }}&accept=application/json
-```
+After copying the value into TRMNL, close the terminal window or clear the visible output. Do not save the output to a text file.
 
-8. Paste `transform.js` into the Serverless tab and select Node.
-9. Paste the Liquid files into their matching layout tabs.
-10. Save, connect Google OAuth, then Force Refresh.
+## GitHub Sync
 
-If you connect this repo through TRMNL GitHub Sync, TRMNL can version settings, form fields, markup layouts, and Serverless code as commits.
+It is safe to connect this repository through TRMNL GitHub Sync only if no plugin instance credentials are exported or committed. Keep credentials live in the installed private plugin instance, not in this repo.
+
+Before every commit, check that the diff contains only placeholders, code, docs, and test fixtures. A real Keep master token, Google App Password, OAuth token, OAuth client secret, or exported credential JSON must never appear in GitHub.
 
 ## Local Checks
 
@@ -93,4 +120,11 @@ npm run check
 ```
 
 `npm run check` extracts the JavaScript from `shared.liquid` and checks its syntax with Node.
-It also executes `transform.js` against sample Google Keep data.
+It also executes `transform.js` against sample private Keep API data without using real credentials.
+
+## References
+
+- [TRMNL Serverless](https://help.trmnl.com/en/articles/14130649-serverless)
+- [TRMNL custom form fields](https://help.trmnl.com/en/articles/10513740-custom-plugin-form-builder)
+- [gkeepapi documentation](https://gkeepapi.readthedocs.io/en/latest/)
+- [gkeepapi repository](https://github.com/kiwiz/gkeepapi)
