@@ -6,82 +6,84 @@ TRMNL plugin scaffold for showing selected Google Keep notes and checklists on T
 
 - TRMNL plugin files:
   - `settings.yml`
+  - `transform.js`
   - `shared.liquid`
   - `full.liquid`
   - `half_horizontal.liquid`
   - `half_vertical.liquid`
   - `quadrant.liquid`
-- A small fetch-compatible endpoint in `src/worker.js`.
 - Google Keep normalization and selection logic in `src/keep.js`.
-- Tests for checklist flattening, checked-item hiding, note selection, and TRMNL option formatting.
+- Tests for checklist flattening, checked-item hiding, note selection, and TRMNL transform formatting.
 
 ## Architecture
 
-Google Keep access requires OAuth. The TRMNL plugin uses the Polling strategy and passes the TRMNL-managed Google OAuth access token to the companion endpoint:
+Google Keep access requires OAuth. The plugin uses TRMNL's Polling strategy, TRMNL-managed OAuth, and the Serverless Node transform:
 
 ```text
 TRMNL plugin settings
   -> Google OAuth access token
-  -> companion endpoint
   -> Google Keep API
+  -> TRMNL Serverless transform.js
   -> compact JSON
   -> Liquid templates
   -> OG / X screen render
 ```
 
-The companion endpoint does not store Google tokens. It expects a bearer token per request.
+No Cloudflare Worker or companion service is required for screen rendering.
 
-## Endpoints
+## Current Selection Model
 
-`GET /health`
+The plugin shows all fetched Google Keep notes by default. To pin specific notes, set `Notes to Show` to comma-separated Google Keep note IDs or exact note titles.
 
-Returns a basic health response.
+After the first successful refresh, open the Markup Editor and inspect `available_notes` under Your Variables. Each entry includes:
 
-`POST /trmnl/options`
-
-Returns Google Keep notes as options for a TRMNL `xhrSelect` field. TRMNL option responses are shaped as:
-
-```json
-[
-  { "Groceries [list]": "notes/abc123" },
-  { "Packing [list]": "notes/def456" }
-]
+```text
+id
+title
+kind
+open
+total
+updated_at
 ```
 
-`GET /trmnl/notes`
-
-Returns compact render data for the selected notes.
-
-Query parameters:
-
-- `selected_notes`: comma-separated or JSON array of Keep note IDs, for example `notes/abc123,notes/def456`.
-- `hide_checked`: `true` or `false`.
-- `include_text_notes`: `true` or `false`.
+TRMNL's public docs document OAuth token injection for polling headers. They do not currently document OAuth-backed headers for `xhrSelect` option endpoints, so this avoids a hosted options proxy until that behavior is confirmed.
 
 ## TRMNL Setup
 
-1. Deploy the companion endpoint and note its base URL.
-2. In Google Cloud, enable the Google Keep API and create OAuth credentials for TRMNL's OAuth redirect URL.
-3. In TRMNL, create a Private Plugin or Recipe using Polling.
-4. Enable OAuth Authentication with Google and include the readonly Keep scope:
+1. In TRMNL, create a Private Plugin using Polling.
+2. Enable OAuth Authentication and copy the TRMNL OAuth Redirect URL.
+3. In Google Cloud, enable the Google Keep API.
+4. Create an OAuth Web client using the TRMNL redirect URL.
+5. In TRMNL, configure OAuth:
 
 ```text
-https://www.googleapis.com/auth/keep.readonly
+Authorization URL: https://accounts.google.com/o/oauth2/v2/auth
+Token URL: https://oauth2.googleapis.com/token
+OAuth Scopes: https://www.googleapis.com/auth/keep.readonly
+Token Field Name: access_token
+Expiry Field Name: expires_in
+Expiry Strategy: expireIn
+Token Auth Method: body
+Token Body Format: form
 ```
 
-5. Set the polling URL to:
+6. Set the polling URL to:
 
 ```text
-https://YOUR-ENDPOINT.example.com/trmnl/notes?selected_notes={{ selected_notes | url_encode }}&hide_checked={{ hide_checked }}&include_text_notes={{ include_text_notes }}
+https://keep.googleapis.com/v1/notes?pageSize=100&filter=trashed%3Dfalse
 ```
 
-6. Set polling headers to:
+7. Set polling headers to:
 
 ```text
-authorization=Bearer {{ oauth_access_token }}
+authorization=Bearer {{ oauth_access_token }}&accept=application/json
 ```
 
-7. Use the markup files in this repository for the TRMNL layout tabs.
+8. Paste `transform.js` into the Serverless tab and select Node.
+9. Paste the Liquid files into their matching layout tabs.
+10. Save, connect Google OAuth, then Force Refresh.
+
+If you connect this repo through TRMNL GitHub Sync, TRMNL can version settings, form fields, markup layouts, and Serverless code as commits.
 
 ## Local Checks
 
@@ -91,16 +93,4 @@ npm run check
 ```
 
 `npm run check` extracts the JavaScript from `shared.liquid` and checks its syntax with Node.
-
-## Deployment Notes
-
-The service is written as a standards-based fetch handler and is ready for Cloudflare Workers, but it does not depend on Cloudflare-specific APIs.
-
-For Cloudflare Workers:
-
-```bash
-npx wrangler deploy
-```
-
-Copy `wrangler.toml.example` to `wrangler.toml` first and update the worker name if needed.
-
+It also executes `transform.js` against sample Google Keep data.

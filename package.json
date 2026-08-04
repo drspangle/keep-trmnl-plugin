@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-shared-js.mjs",
+    "check": "node scripts/check-shared-js.mjs && node scripts/check-transform-js.mjs",
     "test": "node tests/keep.test.mjs"
   }
 }
-

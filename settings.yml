@@ -2,9 +2,15 @@
 name: Google Keep
 strategy: polling
 refresh_interval: 60
-polling_url: https://YOUR-ENDPOINT.example.com/trmnl/notes?selected_notes={{ selected_notes | url_encode }}&hide_checked={{ hide_checked }}&include_text_notes={{ include_text_notes }}
-polling_headers: authorization=Bearer {{ oauth_access_token }}
+polling_url: https://keep.googleapis.com/v1/notes?pageSize=100&filter=trashed%3Dfalse
+polling_headers: authorization=Bearer {{ oauth_access_token }}&accept=application/json
 polling_verb: GET
+oauth_enabled: "true"
+oauth_authorize_url: https://accounts.google.com/o/oauth2/v2/auth
+oauth_token_url: https://oauth2.googleapis.com/token
+oauth_scopes: "https://www.googleapis.com/auth/keep.readonly"
+oauth_pkce_enabled: "false"
+serverless_language: node
 no_screen_padding: 'no'
 dark_mode: 'no'
 custom_fields:
@@ -12,16 +18,13 @@ custom_fields:
   field_type: author_bio
   name: About Google Keep for TRMNL
   category: productivity,personal
-  description: Show selected Google Keep notes and checklists on TRMNL. Requires Google OAuth with the readonly Keep scope and the companion endpoint from this repository.
+  description: Show selected Google Keep notes and checklists on TRMNL. Uses TRMNL OAuth polling and Serverless, so no companion service is required.
 - keyname: selected_notes
-  field_type: xhrSelect
-  multiple: true
-  name: Keep Notes
-  description: Select the Google Keep notes or checklists to show.
-  help_text: Use Ctrl-click or Cmd-click to select more than one note.
-  endpoint: https://YOUR-ENDPOINT.example.com/trmnl/options
-  http_verb: POST
-  exclude_csrf_token: true
+  field_type: multi_string
+  optional: true
+  name: Notes to Show
+  description: Optional. Enter Google Keep note IDs or exact titles, comma-separated. Leave blank to show all fetched notes.
+  help_text: After the first refresh, use Your Variables > available_notes to copy note IDs if you want to pin specific lists.
 - keyname: hide_checked
   field_type: boolean
   default: true
@@ -32,4 +35,3 @@ custom_fields:
   default: true
   name: Include Text Notes
   description: Allow plain text notes as selectable and renderable items.
-
