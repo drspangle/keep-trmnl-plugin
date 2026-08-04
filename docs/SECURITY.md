@@ -26,6 +26,7 @@ The TRMNL `password` field is still the right field type because it avoids casua
 - Do not include the token in screenshots or screen recordings.
 - Do not put the token in Polling URL, Polling Headers, Liquid templates, README examples, `.env`, JSON fixtures, or test files.
 - Do not enable debug output that prints the Serverless `input` object or custom field values.
+- Treat the temporary `oauth_token` cookie used by the local helper as sensitive too. Do not paste it into chat, GitHub, screenshots, or logs.
 
 ## Debugging Rules
 
@@ -51,6 +52,7 @@ Immediately:
 The repository intentionally includes only placeholders and code. It must never contain a real:
 
 - Keep master token
+- temporary `oauth_token` cookie from accounts.google.com
 - Google account password
 - Google App Password
 - Google OAuth access or refresh token

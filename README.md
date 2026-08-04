@@ -80,21 +80,24 @@ https://trmnl.com/custom_plugin_example_data.json
 
 Generate the token locally. Do not generate it in TRMNL, GitHub, or chat.
 
-1. Make sure the Google account has 2-Step Verification enabled.
-2. Create a Google App Password for the one-time local token exchange.
-3. Install the helper dependency:
+1. Install the helper dependency:
 
 ```bash
 python -m pip install gkeepapi
 ```
 
-4. Run:
+2. Run:
 
 ```bash
 python scripts/get-keep-master-token.py
 ```
 
-5. Copy the output into the TRMNL private plugin instance fields:
+3. The helper opens Google's embedded setup page. Sign into the same Google account there.
+4. After sign-in, the page may keep spinning. That is expected.
+5. Open browser developer tools and copy the temporary cookie named `oauth_token`:
+   - Chrome or Edge: `F12` > Application > Cookies > `https://accounts.google.com` > `oauth_token`
+6. Paste only the cookie value into the helper prompt. It is hidden while you type.
+7. Copy the output into the TRMNL private plugin instance fields:
 
 ```text
 Google Email
@@ -102,7 +105,7 @@ Android ID
 Keep Master Token
 ```
 
-The helper prints the token once and does not write it to disk.
+The helper prints the master token once and does not write it to disk.
 
 After copying the value into TRMNL, close the terminal window or clear the visible output. Do not save the output to a text file.
 
@@ -110,7 +113,7 @@ After copying the value into TRMNL, close the terminal window or clear the visib
 
 It is safe to connect this repository through TRMNL GitHub Sync only if no plugin instance credentials are exported or committed. Keep credentials live in the installed private plugin instance, not in this repo.
 
-Before every commit, check that the diff contains only placeholders, code, docs, and test fixtures. A real Keep master token, Google App Password, OAuth token, OAuth client secret, or exported credential JSON must never appear in GitHub.
+Before every commit, check that the diff contains only placeholders, code, docs, and test fixtures. A real Keep master token, temporary `oauth_token` cookie, Google App Password, OAuth token, OAuth client secret, or exported credential JSON must never appear in GitHub.
 
 ## Local Checks
 
