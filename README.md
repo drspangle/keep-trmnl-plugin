@@ -16,6 +16,8 @@ This version is for personal Gmail accounts. It uses the unofficial Google Keep 
   - `quadrant.liquid`
 - A local helper to obtain the required Keep master token:
   - `scripts/get-keep-master-token.py`
+- A 512x512 SVG plugin icon:
+  - `assets/keep-on-trmnl-icon.svg`
 - Tests for checklist flattening, checked-item hiding, note selection, and TRMNL transform formatting.
 
 ## Architecture
@@ -74,7 +76,10 @@ https://trmnl.com/custom_plugin_example_data.json
 6. Add the custom fields from `settings.yml`.
 7. Paste `transform.js` into the Serverless tab.
 8. Paste the Liquid files into their matching layout tabs.
-9. Save.
+9. Upload `assets/keep-on-trmnl-icon.svg` as the plugin icon if the private plugin editor asks for one.
+10. Save.
+
+The title bar also embeds the same icon directly in `shared.liquid`, so the rendered TRMNL view does not depend on the icon file being externally hosted.
 
 ## Get a Keep Master Token
 
