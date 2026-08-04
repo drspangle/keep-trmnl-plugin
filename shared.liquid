@@ -12,7 +12,6 @@
     --keep-pad: 18px;
     color: var(--keep-ink);
     font-family: "Inter", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
-    height: 100%;
     width: 100%;
   }
 
@@ -46,7 +45,7 @@
   }
 
   .keep-note {
-    border: 2px solid var(--keep-border);
+    border: 1px solid var(--keep-border);
     border-radius: 8px;
     min-width: 0;
     overflow: hidden;
@@ -54,7 +53,7 @@
 
   .keep-note__head {
     align-items: baseline;
-    border-bottom: 2px solid var(--keep-border);
+    border-bottom: 1px solid var(--keep-border);
     display: flex;
     gap: 10px;
     justify-content: space-between;
@@ -83,6 +82,14 @@
     list-style: none;
     margin: 0;
     padding: 9px 11px 10px;
+  }
+
+  .keep-note__empty {
+    color: var(--keep-muted);
+    font-size: var(--keep-body-size);
+    font-weight: 750;
+    line-height: 1.15;
+    padding: 12px 11px 13px;
   }
 
   .keep-item {
@@ -151,30 +158,6 @@
     text-align: center;
   }
 
-  .keep-title-bar {
-    align-items: center;
-    display: flex;
-    gap: 8px;
-    justify-content: space-between;
-    padding: 0 6px;
-  }
-
-  .keep-title-bar__name {
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0;
-  }
-
-  .keep-title-bar__status {
-    color: var(--keep-muted);
-    font-size: 12px;
-    font-weight: 700;
-    overflow: hidden;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .keep-density--compact {
     --keep-title-size: 22px;
     --keep-body-size: 16px;
@@ -231,7 +214,8 @@
   }
 
   .keep-board--quadrant .keep-note__head,
-  .keep-board--quadrant .keep-note__items {
+  .keep-board--quadrant .keep-note__items,
+  .keep-board--quadrant .keep-note__empty {
     padding-left: 7px;
     padding-right: 7px;
   }
@@ -287,52 +271,68 @@
       <h2 class="keep-note__title">{{ note.title }}</h2>
       <div class="keep-note__meta">
         {% if note.kind == "list" %}
-          {{ note.counts.open }}/{{ note.counts.total }}
+          {% if note.counts.total == 0 %}
+            empty
+          {% elsif note.counts.open == 0 %}
+            done
+          {% else %}
+            {{ note.counts.open }}/{{ note.counts.total }}
+          {% endif %}
         {% else %}
           note
         {% endif %}
       </div>
     </header>
-    <ul class="keep-note__items">
-      {% for item in note.items %}
-        <li class="keep-item keep-item--{{ item.kind }} keep-item--level-{{ item.level }} {% if item.checked %}keep-item--checked{% endif %}">
-          <span class="keep-checkbox"></span>
-          <span class="keep-item__text">{{ item.text }}</span>
-        </li>
-      {% endfor %}
-    </ul>
+    {% if note.kind == "list" and note.items.size == 0 %}
+      <div class="keep-note__empty">
+        {% if note.counts.total > 0 and note.counts.checked == note.counts.total %}
+          All items checked
+        {% elsif note.counts.hidden > 0 %}
+          No open items
+        {% else %}
+          No items yet
+        {% endif %}
+      </div>
+    {% else %}
+      <ul class="keep-note__items">
+        {% for item in note.items %}
+          <li class="keep-item keep-item--{{ item.kind }} keep-item--level-{{ item.level }} {% if item.checked %}keep-item--checked{% endif %}">
+            <span class="keep-checkbox"></span>
+            <span class="keep-item__text">{{ item.text }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   </article>
 {% endtemplate %}
 
 {% template keep_dashboard %}
-  <div class="keep-board keep-board--{{ view_size }} keep-density--{{ keep_density }}">
-    <div class="layout keep-layout">
-      {% if keep_error != blank %}
-        <div class="keep-error">{{ keep_error }}</div>
-      {% elsif keep_notes == blank or keep_notes.size == 0 %}
-        <div class="keep-empty">{{ keep_message | default: "Select one or more Google Keep notes in plugin settings." }}</div>
-      {% else %}
-        <div class="keep-fit">
-          <div class="keep-fit__inner">
-            <div class="keep-note-grid">
-              {% for note in keep_notes %}
-                {% render "keep_note", note: note, view_size: view_size %}
-              {% endfor %}
-            </div>
+  <div class="layout keep-layout keep-board keep-board--{{ view_size }} keep-density--{{ keep_density }}">
+    {% if keep_error != blank %}
+      <div class="keep-error">{{ keep_error }}</div>
+    {% elsif keep_notes == blank or keep_notes.size == 0 %}
+      <div class="keep-empty">{{ keep_message | default: "Select one or more Google Keep notes in plugin settings." }}</div>
+    {% else %}
+      <div class="keep-fit">
+        <div class="keep-fit__inner">
+          <div class="keep-note-grid">
+            {% for note in keep_notes %}
+              {% render "keep_note", note: note, view_size: view_size %}
+            {% endfor %}
           </div>
         </div>
-      {% endif %}
-    </div>
-    <div class="title_bar keep-title-bar">
-      <div class="keep-title-bar__name">Google Keep</div>
-      <div class="keep-title-bar__status">
-        {% if keep_notes != blank and keep_notes.size > 0 %}
-          {{ keep_notes.size }} selected
-        {% else %}
-          Not configured
-        {% endif %}
       </div>
-    </div>
+    {% endif %}
+  </div>
+  <div class="title_bar">
+    <span class="title">Keep on TRMNL</span>
+    <span class="instance">
+      {% if keep_notes != blank and keep_notes.size > 0 %}
+        {{ keep_notes.size }} selected
+      {% else %}
+        Not configured
+      {% endif %}
+    </span>
   </div>
 {% endtemplate %}
 
@@ -368,4 +368,3 @@
     });
   });
 </script>
-
